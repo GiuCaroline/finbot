@@ -4,7 +4,7 @@ Assistente educacional para aprender conceitos sobre investimentos no Brasil. Es
 
 ## Etapa atual
 
-Na Aula 4, o FinBot virou um agente com ferramentas. Ele consulta dados reais e atuais: Selic, CDI e IPCA (Banco Central) e ações, FIIs e Tesouro Direto (brapi.dev). O loop do agente (pensar → ferramenta → pensar) é feito com LangGraph, com um limite de passos para evitar loops infinitos. As conversas e o perfil continuam guardados no MongoDB Atlas.
+Na Aula 5, o FinBot ganhou RAG (Retrieval-Augmented Generation): ele busca respostas em documentos (textos sobre investimentos e PDFs oficiais da B3) e cita a fonte entre colchetes, como [tesouro_direto.md]. A busca é uma ferramenta do agente (`buscar_documentos`): o próprio agente decide quando consultar os documentos. Os documentos são quebrados em pedaços, vetorizados com TF-IDF e guardados na coleção `chunks` do MongoDB Atlas. As ferramentas de mercado da Aula 4 (Banco Central e brapi) continuam funcionando.
 
 ## Requisitos
 
@@ -64,6 +64,24 @@ O arquivo `.env` contém chaves privadas e não deve ser enviado ao GitHub. O ar
 | `tesouro_direto` | Taxa e preço de um título do Tesouro | brapi.dev |
 
 Para testar as ferramentas sem o LLM: `python -m app.tools.mercado`
+
+## Documentos do RAG
+
+A pasta `documentos/` guarda a base de conhecimento do FinBot:
+
+| Arquivo | Assunto |
+|---|---|
+| `renda_fixa_cdi.md` | Renda fixa, Selic, CDI, CDB, LCI, LCA e FGC |
+| `tesouro_direto.md` | Tipos de títulos, marcação a mercado e custos |
+| `fundos_imobiliarios.md` | FIIs, indicadores e rendimentos |
+| `acoes_b3.md` | Ações, B3, dividendos e impostos |
+| `impostos_investimentos.md` | Tabela regressiva, IOF, come-cotas e isenções |
+| `guia_facil_b3.pdf` | Guia FÁCIL da B3 (documento oficial) |
+| `manual_negociacao_b3.pdf` | Manual de negociação da B3 (documento oficial) |
+
+Para indexar os documentos no MongoDB: `python -m scripts.indexar`
+
+Sempre que adicionar ou mudar um documento, é preciso indexar de novo.
 
 ## Próximas etapas
 
